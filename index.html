@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radios</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radios">
+<style>
+body{margin:0;background:#111;color:#fff;font:18px -apple-system,sans-serif;padding:60px 16px 120px}
+button{display:block;width:100%;margin:0 0 8px;padding:16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left}
+button.on{background:#fff;color:#111}
+a{color:#aaa;display:block;padding:10px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:16px 16px 36px}
+</style>
+</head>
+<body>
+<h1>Radios</h1>
+<div id="list"></div>
+<a href="https://www.radiopanik.org/">Radio Panik (site)</a>
+<a href="https://www.radiocampus.be/">Radio Campus (site)</a>
+<footer id="etat">Touche une radio</footer>
+<audio id="a"></audio>
+<script>
+const radios=[
+["NTS 1","https://stream-relay-geo.ntslive.net/stream"],
+["NTS 2","https://stream-relay-geo.ntslive.net/stream2"],
+["Kiosk Radio","https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],
+["LYL Radio","https://radio.lyl.live/hls/live.m3u8"],
+["The Lot Radio","https://nyc-prod-catalyst-0.lp-playback.studio/hls/video+85c28sa2o8wppm58/index.m3u8?video=false"],
+["dublab","https://dublab.out.airtime.pro/dublab_a"],
+["Radio alHara","https://stream.radioalhara.net/ra"],
+["Refuge Worldwide","https://streaming.radio.co/s3699c5e49/listen"],
+["Noods Radio","https://noods-radio.radiocult.fm/stream"]
+];
+const a=document.getElementById("a"),etat=document.getElementById("etat");
+let on=null;
+radios.forEach(([nom,url])=>{
+ const b=document.createElement("button");
+ b.textContent=nom;
+ b.onclick=()=>{
+  const meme=on===b;
+  a.pause();
+  if(on)on.classList.remove("on");
+  on=null;
+  if(meme){etat.textContent="Arrêté";return;}
+  on=b;b.classList.add("on");
+  etat.textContent="Chargement : "+nom;
+  a.src=url;
+  a.play().then(()=>{if(on===b)etat.textContent="▶ "+nom;}).catch(()=>{if(on===b)etat.textContent=nom+" : indisponible";});
+ };
+ document.getElementById("list").append(b);
+});
+</script>
+</body>
+</html>
