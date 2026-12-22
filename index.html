@@ -8,36 +8,43 @@
 <meta name="apple-mobile-web-app-title" content="Radios">
 <style>
 body{margin:0;background:#111;color:#fff;font:18px -apple-system,sans-serif;padding:60px 16px 120px}
-button{display:block;width:100%;margin:0 0 8px;padding:16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left}
+button,a{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
+small{display:block;opacity:.6;font-size:14px}
 button.on{background:#fff;color:#111}
-a{color:#aaa;display:block;padding:10px 0}
 footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:16px 16px 36px}
 </style>
 </head>
 <body>
 <h1>Radios</h1>
 <div id="list"></div>
-<a href="https://www.radiopanik.org/">Radio Panik (site)</a>
-<a href="https://www.radiocampus.be/">Radio Campus (site)</a>
 <footer id="etat">Touche une radio</footer>
 <audio id="a"></audio>
 <script>
 const radios=[
-["NTS 1","https://stream-relay-geo.ntslive.net/stream"],
-["NTS 2","https://stream-relay-geo.ntslive.net/stream2"],
-["Kiosk Radio","https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],
-["LYL Radio","https://radio.lyl.live/hls/live.m3u8"],
-["The Lot Radio","https://nyc-prod-catalyst-0.lp-playback.studio/hls/video+85c28sa2o8wppm58/index.m3u8?video=false"],
-["dublab","https://dublab.out.airtime.pro/dublab_a"],
-["Radio alHara","https://stream.radioalhara.net/ra"],
-["Refuge Worldwide","https://streaming.radio.co/s3699c5e49/listen"],
-["Noods Radio","https://noods-radio.radiocult.fm/stream"]
+["NTS 1","Très éclectique, underground","https://stream-relay-geo.ntslive.net/stream?client=direct"],
+["NTS 2","Très éclectique, underground","https://stream-relay-geo.ntslive.net/stream2?client=direct"],
+["Kiosk Radio","Électronique et éclectique","https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],
+["dublab","Expérimental, ambient, éclectique","https://dublab.out.airtime.pro/dublab_a"],
+["Noods Radio","Underground, éclectique","https://noods-radio.radiocult.fm/stream.m3u8"]
 ];
-const a=document.getElementById("a"),etat=document.getElementById("etat");
+const sites=[
+["LYL Radio","Expérimental, électronique","https://lyl.live/"],
+["The Lot Radio","DJ sets, house, disco","https://www.thelotradio.com/"],
+["Radio alHara","Éclectique, musiques arabes, paroles","https://www.radioalhara.net/"],
+["Refuge Worldwide","Club, émissions engagées","https://refugeworldwide.com/"],
+["Radio Panik","Associative, alternative","https://www.radiopanik.org/"],
+["Radio Campus","Étudiante, alternative","https://www.radiocampus.be/"]
+];
+const a=document.getElementById("a"),etat=document.getElementById("etat"),list=document.getElementById("list");
 let on=null;
-radios.forEach(([nom,url])=>{
+function ajoute(el,nom,genre){
+ const s=document.createElement("small");
+ s.textContent=genre;
+ el.append(nom,s);
+ list.append(el);
+}
+radios.forEach(([nom,genre,url])=>{
  const b=document.createElement("button");
- b.textContent=nom;
  b.onclick=()=>{
   const meme=on===b;
   a.pause();
@@ -49,7 +56,12 @@ radios.forEach(([nom,url])=>{
   a.src=url;
   a.play().then(()=>{if(on===b)etat.textContent="▶ "+nom;}).catch(()=>{if(on===b)etat.textContent=nom+" : indisponible";});
  };
- document.getElementById("list").append(b);
+ ajoute(b,nom,genre);
+});
+sites.forEach(([nom,genre,url])=>{
+ const l=document.createElement("a");
+ l.href=url;
+ ajoute(l,nom+" ↗",genre);
 });
 </script>
 </body>
