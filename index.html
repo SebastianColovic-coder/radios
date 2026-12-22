@@ -9,18 +9,24 @@
 <style>
 @property --o{syntax:"<length>";inherits:false;initial-value:0px}
 html{background:#f4f2ed}
-body{margin:0;color:#161616;font:14px ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top) + 16px) 16px 120px}
+body{margin:0;color:#161616;font:14px ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top) + 16px) 12px 120px}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(circle at 50% 100%,transparent var(--o),rgba(0,0,0,.11) calc(var(--o) + 1px),transparent calc(var(--o) + 2px),transparent calc(var(--o) + 36px))}
 body:has(.t.on)::before{animation:onde 2.4s linear infinite}
 @keyframes onde{to{--o:36px}}
-#radios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:480px;margin:0 auto 32px}
+#page{display:grid;grid-template-columns:calc((100% - 30px)/4) 1fr;gap:10px;align-items:start;max-width:500px;margin:0 auto}
+#menu{display:grid;gap:10px}
+#menu button{aspect-ratio:1;width:100%;padding:4px;border:1px solid #161616;border-radius:6px;background:#f4f2ed;color:#161616;font:10px/1.5 ui-monospace,Menlo,monospace;text-transform:uppercase}
+#radios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#radios .t:nth-child(10){grid-column:2}
 .t{position:relative;aspect-ratio:1;width:100%;border:0;border-radius:6px;padding:0;margin:0;overflow:hidden;color:#f2f0e9;font:inherit}
 .t img,.t b{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:8px;background:#f2f0e9;color:#0a0a0a;object-fit:contain}
-.t b{display:flex;align-items:center;justify-content:center;font-size:24px}
-.t i{position:absolute;right:5px;top:3px;font-style:normal;font-size:18px;font-weight:700;text-shadow:0 0 4px #000}
-.t.on{outline:2px solid #161616;outline-offset:4px;animation:v 8s linear infinite}
+.t b{display:flex;align-items:center;justify-content:center;font-size:22px}
+.t i{position:absolute;right:4px;top:2px;font-style:normal;font-size:15px;font-weight:700;text-shadow:0 0 4px #000}
+.t.on{outline:2px solid #161616;outline-offset:3px;animation:v 8s linear infinite}
 @keyframes v{to{filter:hue-rotate(360deg)}}
-summary,a{display:block;margin:0;padding:14px 4px;border-top:1px solid #cfccc4;color:inherit;text-decoration:none;text-transform:uppercase}
+dialog{box-sizing:border-box;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:#f4f2ed;color:#161616}
+.x{position:sticky;top:0;width:100%;padding:14px;border:1px solid #161616;border-radius:6px;background:#f4f2ed;color:#161616;font:inherit;text-transform:uppercase}
+a{display:block;padding:14px 4px;border-bottom:1px solid #cfccc4;color:inherit;text-decoration:none;text-transform:uppercase}
 small{display:block;opacity:.6;text-transform:none;margin-top:4px}
 .r{display:flex;align-items:center;gap:12px}
 .r img{width:28px;height:28px}
@@ -29,10 +35,18 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#f4f2ed;border-top:1px 
 </style>
 </head>
 <body>
-<div id="radios"></div>
-<details><summary>Genres NTS</summary><div id="nts"></div></details>
-<details><summary>Genres Noods</summary><div id="noods"></div></details>
-<details><summary>Sites des radios</summary><div id="sites"></div></details>
+<div id="page">
+ <nav id="menu">
+  <button data-p="d-nts">Genres<br>NTS</button>
+  <button data-p="d-noods">Genres<br>Noods</button>
+  <button data-p="d-sites">Sites des<br>radios</button>
+ </nav>
+ <div id="radios"></div>
+</div>
+
+<dialog id="d-nts"><form method="dialog"><button class="x">← retour</button></form><div id="nts"></div></dialog>
+<dialog id="d-noods"><form method="dialog"><button class="x">← retour</button></form><div id="noods"></div></dialog>
+<dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
 <footer id="etat">○ silence</footer>
 <audio id="audio"></audio>
@@ -140,6 +154,8 @@ radios.forEach(([nom,urls,domaine,marque],n)=>{
  };
  $("radios").append(b);
 });
+
+document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>$(b.dataset.p).showModal());
 
 function lien(zone,titre,url,detail,domaine){
  const a=cree("a");
