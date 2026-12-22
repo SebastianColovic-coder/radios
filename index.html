@@ -9,7 +9,9 @@
 <style>
 body{margin:0;background:#111;color:#fff;font:18px -apple-system,sans-serif;padding:60px 16px 120px}
 h2{font-size:20px;margin:28px 0 10px}
-button,a,summary{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
+button,a,summary{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:14px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
+.r{display:flex;align-items:center;gap:14px;padding:10px 14px}
+.r img{width:48px;height:48px;flex:none;border-radius:11px;background:#fff;object-fit:contain}
 small{display:block;opacity:.6;font-size:14px}
 button.on{background:#fff;color:#111}
 footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #333;padding:16px 16px 36px}
@@ -31,30 +33,29 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 
 <script>
 const radios=[
-["NTS 1","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream?client=direct"]],
-["NTS 2","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream2?client=direct"]],
-["Kiosk Radio","Électronique et éclectique",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"]],
-["dublab","Expérimental, ambient, éclectique",["https://dublab.out.airtime.pro/dublab_a"]],
-["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"]],
-["LYL Radio","Expérimental, électronique",["https://icecast.lyl.live/live","https://radio.lyl.live/hls/live.m3u8"]],
-["The Lot Radio","DJ sets, house, disco",["https://live-test.thelotradio.com/live/vaudio/index.m3u8","https://live-test.thelotradio.com/live/index.m3u8"]],
-["Radio alHara","Éclectique, musiques arabes, paroles",["https://n03.radiojar.com/78cxy6wkxtzuv","https://stream.radioalhara.net/ra"]],
-["Refuge Worldwide","Club, émissions engagées",["https://s4.radio.co/s3699c5e49/listen","https://streaming.radio.co/s3699c5e49/listen"]],
-["Radio Panik","Associative, alternative",["https://streaming.domainepublic.net/radiopanik.ogg","https://streaming.domainepublic.net:8000/radiopanik.ogg"]],
-["Radio Campus","Étudiante, alternative",["https://streamer.radiocampus.be/stream.aacplus","https://streamer.radiocampus.be/stream.mp3"]]
+["NTS 1","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream?client=direct"],"nts.live"],
+["NTS 2","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream2?client=direct"],"nts.live"],
+["Kiosk Radio","Électronique et éclectique",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],"kioskradio.com"],
+["dublab","Expérimental, ambient, éclectique",["https://dublab.out.airtime.pro/dublab_a"],"dublab.com"],
+["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"],"noodsradio.com"],
+["The Lot Radio","DJ sets, house, disco",["https://live-test.thelotradio.com/live/vaudio/index.m3u8","https://live-test.thelotradio.com/live/index.m3u8"],"thelotradio.com"],
+["Radio alHara","Éclectique, musiques arabes, paroles",["https://n03.radiojar.com/78cxy6wkxtzuv","https://stream.radioalhara.net/ra"],"radioalhara.net"],
+["Refuge Worldwide","Club, émissions engagées",["https://s4.radio.co/s3699c5e49/listen","https://streaming.radio.co/s3699c5e49/listen"],"refugeworldwide.com"],
+["Radio Panik","Associative, alternative",["https://streaming.domainepublic.net/radiopanik.ogg","https://streaming.domainepublic.net:8000/radiopanik.ogg"],"radiopanik.org"],
+["Radio Campus","Étudiante, alternative",["https://streamer.radiocampus.be/stream.aacplus","https://streamer.radiocampus.be/stream.mp3"],"radiocampus.be"]
 ];
 
 const sites=[
-["NTS","https://www.nts.live/"],
-["Kiosk Radio","https://kioskradio.com/"],
-["dublab","https://www.dublab.com/"],
-["Noods Radio","https://noodsradio.com/"],
-["LYL Radio","https://lyl.live/"],
-["The Lot Radio","https://www.thelotradio.com/"],
-["Radio alHara","https://www.radioalhara.net/"],
-["Refuge Worldwide","https://refugeworldwide.com/"],
-["Radio Panik","https://www.radiopanik.org/"],
-["Radio Campus","https://www.radiocampus.be/"]
+["NTS","nts.live","https://www.nts.live/"],
+["Kiosk Radio","kioskradio.com","https://kioskradio.com/"],
+["dublab","dublab.com","https://www.dublab.com/"],
+["Noods Radio","noodsradio.com","https://noodsradio.com/"],
+["LYL Radio","lyl.live","https://lyl.live/"],
+["The Lot Radio","thelotradio.com","https://www.thelotradio.com/"],
+["Radio alHara","radioalhara.net","https://www.radioalhara.net/"],
+["Refuge Worldwide","refugeworldwide.com","https://refugeworldwide.com/"],
+["Radio Panik","radiopanik.org","https://www.radiopanik.org/"],
+["Radio Campus","radiocampus.be","https://www.radiocampus.be/"]
 ];
 
 const genresNTS=[
@@ -111,10 +112,19 @@ const $=id=>document.getElementById(id);
 const audio=$("audio"),etat=$("etat");
 let actif=null,essai=0;
 
-function ajoute(zone,type,titre,detail,url){
- const el=document.createElement(type);
- el.append(titre);
- if(detail){const s=document.createElement("small");s.textContent=detail;el.append(s);}
+function ajoute(zone,type,titre,detail,url,domaine){
+ const el=document.createElement(type),texte=document.createElement("span");
+ texte.append(titre);
+ if(detail){const s=document.createElement("small");s.textContent=detail;texte.append(s);}
+ if(domaine){
+  el.className="r";
+  const img=document.createElement("img");
+  img.src="https://www.google.com/s2/favicons?sz=128&domain="+domaine;
+  img.alt="";
+  img.onerror=()=>img.remove();
+  el.append(img);
+ }
+ el.append(texte);
  if(url)el.href=url;
  $(zone).append(el);
  return el;
@@ -139,8 +149,8 @@ function joue(nom,urls,i,numero){
   });
 }
 
-radios.forEach(([nom,genre,urls])=>{
- const b=ajoute("radios","button",nom,genre);
+radios.forEach(([nom,genre,urls,domaine])=>{
+ const b=ajoute("radios","button",nom,genre,"",domaine);
  b.onclick=()=>{
   const meme=actif===b;
   arrete();
@@ -152,7 +162,7 @@ radios.forEach(([nom,genre,urls])=>{
  };
 });
 
-sites.forEach(([nom,url])=>ajoute("sites","a",nom+" ↗","",url));
+sites.forEach(([nom,domaine,url])=>ajoute("sites","a",nom+" ↗","",url,domaine));
 genresNTS.forEach(([nom,code])=>ajoute("nts","a",nom+" ↗","","https://www.nts.live/explore/genre/"+code));
 genresNoods.forEach(([nom,sous])=>ajoute("noods","a",nom+" ↗",sous,"https://noodsradio.com/shows"));
 </script>
