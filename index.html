@@ -19,11 +19,10 @@ body:has(.t.on)::before{animation:onde 2.4s linear infinite}
 #radios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #radios .t:nth-child(10){grid-column:2}
 .t{position:relative;aspect-ratio:1;width:100%;border:0;border-radius:6px;padding:0;margin:0;overflow:hidden;color:#f2f0e9;font:inherit}
-.t img,.t b{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:8px;background:#f2f0e9;color:#0a0a0a;object-fit:contain}
-.t b{display:flex;align-items:center;justify-content:center;font-size:22px}
+.t img,.t b{position:absolute;left:5px;bottom:5px;width:34%;height:34%;border-radius:5px;background:#f2f0e9;color:#0a0a0a;object-fit:contain}
+.t b{display:flex;align-items:center;justify-content:center;font-size:13px}
 .t i{position:absolute;right:4px;top:2px;font-style:normal;font-size:15px;font-weight:700;text-shadow:0 0 4px #000}
-.t.on{outline:2px solid #161616;outline-offset:3px;animation:v 8s linear infinite}
-@keyframes v{to{filter:hue-rotate(360deg)}}
+.t.on{outline:2px solid #161616;outline-offset:3px;filter:brightness(1.25)}
 dialog{box-sizing:border-box;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:#f4f2ed;color:#161616}
 .x{position:sticky;top:0;width:100%;padding:14px;border:1px solid #161616;border-radius:6px;background:#f4f2ed;color:#161616;font:inherit;text-transform:uppercase}
 a{display:block;padding:14px 4px;border-bottom:1px solid #cfccc4;color:inherit;text-decoration:none;text-transform:uppercase}
@@ -101,18 +100,14 @@ const genresNoods=[
 ["UK","Bassline, Drum & Bass, Dubstep, Garage, Grime, Hardcore, Jungle, Rave, UK Funky"]
 ];
 
+// zoom (%), position horizontale, verticale
+const vues=[[467,79,61],[583,82,35],[368,62,12],[424,13,100],[389,28,1],[538,2,58],[467,2,0],[350,100,0],[467,60,100],[500,34,71]];
+
 const $=id=>document.getElementById(id);
 const cree=(balise,texte)=>{const e=document.createElement(balise);if(texte)e.textContent=texte;return e;};
 const icone=d=>"https://www.google.com/s2/favicons?sz=256&domain="+d;
 const audio=$("audio"),etat=$("etat");
 let actif=null,essai=0;
-
-function fond(i){
- const h=(i*47+10)%360;
- return `radial-gradient(circle at ${20+i*37%60}% ${20+i*53%50}%,hsl(${h},90%,62%) 0,hsl(${h},90%,62%) 8%,transparent 42%),
- repeating-radial-gradient(circle at ${i*29%100}% ${100-i*17%60}%,transparent 0 9px,rgba(0,0,0,.35) 10px 12px),
- conic-gradient(from ${i*71}deg at ${65-i*19%40}% 55%,hsl(${(h+150)%360},70%,24%),#0a0a0a,hsl(${(h+60)%360},80%,46%),#161616,hsl(${(h+150)%360},70%,24%))`;
-}
 
 function arrete(){
  essai++;
@@ -137,7 +132,8 @@ radios.forEach(([nom,urls,domaine,marque],n)=>{
  const b=cree("button"),img=cree("img");
  b.className="t";
  b.setAttribute("aria-label",nom);
- b.style.backgroundImage=fond(n);
+ const [z,x,y]=vues[n];
+ b.style.background=`url(photo.jpg) ${x}% ${y}% / ${z}%`;
  img.alt="";
  img.onerror=()=>img.replaceWith(cree("b",nom.slice(0,2)));
  img.src=icone(domaine);
