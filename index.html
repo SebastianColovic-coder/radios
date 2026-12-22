@@ -3,88 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radios</title>
+<title>◉</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Radios">
+<meta name="apple-mobile-web-app-title" content="◉">
 <style>
-body{margin:0;background:#111;color:#fff;font:18px -apple-system,sans-serif;padding:60px 16px 120px}
-h2{font-size:20px;margin:28px 0 10px}
-button,a,summary{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:14px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
-.r{display:flex;align-items:center;gap:14px;padding:10px 14px}
-.r img{width:48px;height:48px;flex:none;border-radius:11px;background:#fff;object-fit:contain}
-small{display:block;opacity:.6;font-size:14px}
-button.on{background:#fff;color:#111}
-footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #333;padding:16px 16px 36px}
+@property --o{syntax:"<length>";inherits:false;initial-value:0px}
+html{background:#f4f2ed}
+body{margin:0;color:#161616;font:14px ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top) + 16px) 16px 120px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(circle at 50% 100%,transparent var(--o),rgba(0,0,0,.11) calc(var(--o) + 1px),transparent calc(var(--o) + 2px),transparent calc(var(--o) + 36px))}
+body:has(.t.on)::before{animation:onde 2.4s linear infinite}
+@keyframes onde{to{--o:36px}}
+#radios{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px}
+.t{position:relative;aspect-ratio:1;width:100%;border:0;border-radius:4px;padding:0;margin:0;overflow:hidden;color:#f2f0e9;font:inherit}
+.t img,.t b{position:absolute;left:12px;bottom:12px;width:40px;height:40px;background:#f2f0e9;color:#0a0a0a;object-fit:contain;line-height:40px}
+.t i{position:absolute;right:12px;top:8px;font-style:normal;font-size:44px}
+.t.on{outline:2px solid #161616;outline-offset:4px;animation:v 8s linear infinite}
+@keyframes v{to{filter:hue-rotate(360deg)}}
+summary,a{display:block;margin:0;padding:14px 4px;border-top:1px solid #cfccc4;color:inherit;text-decoration:none;text-transform:uppercase}
+small{display:block;opacity:.6;text-transform:none;margin-top:4px}
+.r{display:flex;align-items:center;gap:12px}
+.r img{width:28px;height:28px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#f4f2ed;border-top:1px solid #161616;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){body::before,.t.on{animation:none!important}}
 </style>
 </head>
 <body>
-<h1>Radios</h1>
-
-<h2>Écouter</h2>
 <div id="radios"></div>
-
-<h2>Explorer</h2>
 <details><summary>Genres NTS</summary><div id="nts"></div></details>
 <details><summary>Genres Noods</summary><div id="noods"></div></details>
 <details><summary>Sites des radios</summary><div id="sites"></div></details>
 
-<footer id="etat">Touche une radio</footer>
+<footer id="etat">○ silence</footer>
 <audio id="audio"></audio>
 
 <script>
 const radios=[
-["NTS 1","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream?client=direct"],"nts.live"],
-["NTS 2","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream2?client=direct"],"nts.live"],
-["Kiosk Radio","Électronique et éclectique",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],"kioskradio.com"],
-["dublab","Expérimental, ambient, éclectique",["https://dublab.out.airtime.pro/dublab_a"],"dublab.com"],
-["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"],"noodsradio.com"],
-["The Lot Radio","DJ sets, house, disco",["https://live-test.thelotradio.com/live/vaudio/index.m3u8","https://live-test.thelotradio.com/live/index.m3u8"],"thelotradio.com"],
-["Radio alHara","Éclectique, musiques arabes, paroles",["https://n03.radiojar.com/78cxy6wkxtzuv","https://stream.radioalhara.net/ra"],"radioalhara.net"],
-["Refuge Worldwide","Club, émissions engagées",["https://s4.radio.co/s3699c5e49/listen","https://streaming.radio.co/s3699c5e49/listen"],"refugeworldwide.com"],
-["Radio Panik","Associative, alternative",["https://streaming.domainepublic.net/radiopanik.ogg","https://streaming.domainepublic.net:8000/radiopanik.ogg"],"radiopanik.org"],
-["Radio Campus","Étudiante, alternative",["https://streamer.radiocampus.be/stream.aacplus","https://streamer.radiocampus.be/stream.mp3"],"radiocampus.be"]
+["NTS 1",["https://stream-relay-geo.ntslive.net/stream?client=direct"],"nts.live","1"],
+["NTS 2",["https://stream-relay-geo.ntslive.net/stream2?client=direct"],"nts.live","2"],
+["Kiosk Radio",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],"kioskradio.com"],
+["dublab",["https://dublab.out.airtime.pro/dublab_a"],"dublab.com"],
+["Noods Radio",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"],"noodsradio.com"],
+["The Lot Radio",["https://live-test.thelotradio.com/live/vaudio/index.m3u8","https://live-test.thelotradio.com/live/index.m3u8"],"thelotradio.com"],
+["Radio alHara",["https://n03.radiojar.com/78cxy6wkxtzuv","https://stream.radioalhara.net/ra"],"radioalhara.net"],
+["Refuge Worldwide",["https://s4.radio.co/s3699c5e49/listen","https://streaming.radio.co/s3699c5e49/listen"],"refugeworldwide.com"],
+["Radio Panik",["https://streaming.domainepublic.net/radiopanik.ogg","https://streaming.domainepublic.net:8000/radiopanik.ogg"],"radiopanik.org"],
+["Radio Campus",["https://streamer.radiocampus.be/stream.aacplus","https://streamer.radiocampus.be/stream.mp3"],"radiocampus.be"]
 ];
 
 const sites=[
-["NTS","nts.live","https://www.nts.live/"],
-["Kiosk Radio","kioskradio.com","https://kioskradio.com/"],
-["dublab","dublab.com","https://www.dublab.com/"],
-["Noods Radio","noodsradio.com","https://noodsradio.com/"],
-["LYL Radio","lyl.live","https://lyl.live/"],
-["The Lot Radio","thelotradio.com","https://www.thelotradio.com/"],
-["Radio alHara","radioalhara.net","https://www.radioalhara.net/"],
-["Refuge Worldwide","refugeworldwide.com","https://refugeworldwide.com/"],
-["Radio Panik","radiopanik.org","https://www.radiopanik.org/"],
-["Radio Campus","radiocampus.be","https://www.radiocampus.be/"]
+["NTS","nts.live"],["Kiosk Radio","kioskradio.com"],["dublab","dublab.com"],["Noods Radio","noodsradio.com"],["LYL Radio","lyl.live"],
+["The Lot Radio","thelotradio.com"],["Radio alHara","radioalhara.net"],["Refuge Worldwide","refugeworldwide.com"],["Radio Panik","radiopanik.org"],["Radio Campus","radiocampus.be"]
 ];
 
 const genresNTS=[
-["Acid","housetechno-acid"],
-["Ambient","ambientnewage-ambient"],
-["Bass","newclub-bass"],
-["Bhangra","asia-bhangra"],
-["Breaks","housetechno-breaks"],
-["Dancehall","caribbean-dancehall"],
-["Dirty South","hiphoprandb-dirtysouth"],
-["Dream Pop","altrockpunk-dreampop"],
-["Dubstep","ukdance-dubstep"],
-["Electro","housetechno-electro"],
-["Electronica","electronicadowntempo-electronica"],
-["Experimental","avantgarde-experimental"],
-["Folk","rock-folk"],
-["Garage","ukdance-ukgarage"],
-["Hip Hop","hiphoprandb-hiphop"],
-["House","housetechno-house"],
-["Indie Rock","altrockpunk-indie"],
-["Jungle","ukdance-jungle"],
-["Leftfield Pop","other-leftfield-pop"],
-["Modern Classical","classicalopera-modern-classical"],
-["Post Rock","altrockpunk-postrock"],
-["RNB","hiphoprandb-rnb"],
-["Soundtrack","other-soundtrack"],
-["Trap","hiphoprandb-trap"],
-["Trip Hop","electronicadowntempo-trip-hop"],
-["Video Game Music","other-video-game-music"]
+["Acid","housetechno-acid"],["Ambient","ambientnewage-ambient"],["Bass","newclub-bass"],["Bhangra","asia-bhangra"],
+["Breaks","housetechno-breaks"],["Dancehall","caribbean-dancehall"],["Dirty South","hiphoprandb-dirtysouth"],["Dream Pop","altrockpunk-dreampop"],
+["Dubstep","ukdance-dubstep"],["Electro","housetechno-electro"],["Electronica","electronicadowntempo-electronica"],["Experimental","avantgarde-experimental"],
+["Folk","rock-folk"],["Garage","ukdance-ukgarage"],["Hip Hop","hiphoprandb-hiphop"],["House","housetechno-house"],
+["Indie Rock","altrockpunk-indie"],["Jungle","ukdance-jungle"],["Leftfield Pop","other-leftfield-pop"],["Modern Classical","classicalopera-modern-classical"],
+["Post Rock","altrockpunk-postrock"],["RNB","hiphoprandb-rnb"],["Soundtrack","other-soundtrack"],["Trap","hiphoprandb-trap"],
+["Trip Hop","electronicadowntempo-trip-hop"],["Video Game Music","other-video-game-music"]
 ];
 
 const genresNoods=[
@@ -109,25 +87,16 @@ const genresNoods=[
 ];
 
 const $=id=>document.getElementById(id);
+const cree=(balise,texte)=>{const e=document.createElement(balise);if(texte)e.textContent=texte;return e;};
+const icone=d=>"https://www.google.com/s2/favicons?sz=128&domain="+d;
 const audio=$("audio"),etat=$("etat");
 let actif=null,essai=0;
 
-function ajoute(zone,type,titre,detail,url,domaine){
- const el=document.createElement(type),texte=document.createElement("span");
- texte.append(titre);
- if(detail){const s=document.createElement("small");s.textContent=detail;texte.append(s);}
- if(domaine){
-  el.className="r";
-  const img=document.createElement("img");
-  img.src="https://www.google.com/s2/favicons?sz=128&domain="+domaine;
-  img.alt="";
-  img.onerror=()=>img.remove();
-  el.append(img);
- }
- el.append(texte);
- if(url)el.href=url;
- $(zone).append(el);
- return el;
+function fond(i){
+ const h=(i*47+10)%360;
+ return `radial-gradient(circle at ${20+i*37%60}% ${20+i*53%50}%,hsl(${h},90%,62%) 0,hsl(${h},90%,62%) 8%,transparent 42%),
+ repeating-radial-gradient(circle at ${i*29%100}% ${100-i*17%60}%,transparent 0 9px,rgba(0,0,0,.35) 10px 12px),
+ conic-gradient(from ${i*71}deg at ${65-i*19%40}% 55%,hsl(${(h+150)%360},70%,24%),#0a0a0a,hsl(${(h+60)%360},80%,46%),#161616,hsl(${(h+150)%360},70%,24%))`;
 }
 
 function arrete(){
@@ -135,36 +104,68 @@ function arrete(){
  audio.pause();
  if(actif)actif.classList.remove("on");
  actif=null;
- etat.textContent="Arrêté";
+ etat.textContent="○ silence";
 }
 
 function joue(nom,urls,i,numero){
  audio.src=urls[i];
  audio.play()
-  .then(()=>{if(numero===essai)etat.textContent="▶ "+nom;})
+  .then(()=>{if(numero===essai)etat.textContent="● "+nom;})
   .catch(()=>{
    if(numero!==essai)return;
    if(i+1<urls.length)joue(nom,urls,i+1,numero);
-   else etat.textContent=nom+" : indisponible";
+   else{arrete();etat.textContent="× "+nom+" : indisponible";}
   });
 }
 
-radios.forEach(([nom,genre,urls,domaine])=>{
- const b=ajoute("radios","button",nom,genre,"",domaine);
+radios.forEach(([nom,urls,domaine,marque],n)=>{
+ const b=cree("button"),img=cree("img");
+ b.className="t";
+ b.setAttribute("aria-label",nom);
+ b.style.backgroundImage=fond(n);
+ img.alt="";
+ img.onerror=()=>img.replaceWith(cree("b",nom.slice(0,2)));
+ img.src=icone(domaine);
+ b.append(img);
+ if(marque)b.append(cree("i",marque));
  b.onclick=()=>{
   const meme=actif===b;
   arrete();
   if(meme)return;
   actif=b;
   b.classList.add("on");
-  etat.textContent="Chargement : "+nom;
+  etat.textContent="… "+nom;
   joue(nom,urls,0,essai);
  };
+ $("radios").append(b);
 });
 
-sites.forEach(([nom,domaine,url])=>ajoute("sites","a",nom+" ↗","",url,domaine));
-genresNTS.forEach(([nom,code])=>ajoute("nts","a",nom+" ↗","","https://www.nts.live/explore/genre/"+code));
-genresNoods.forEach(([nom,sous])=>ajoute("noods","a",nom+" ↗",sous,"https://noodsradio.com/shows"));
+function lien(zone,titre,url,detail,domaine){
+ const a=cree("a");
+ a.href=url;
+ if(domaine){a.className="r";const img=cree("img");img.alt="";img.src=icone(domaine);a.append(img);}
+ a.append(titre+" ↗");
+ if(detail)a.append(cree("small",detail));
+ $(zone).append(a);
+}
+
+sites.forEach(([nom,d])=>lien("sites",nom,"https://"+d+"/","",d));
+genresNTS.forEach(([nom,code])=>lien("nts",nom,"https://www.nts.live/explore/genre/"+code));
+genresNoods.forEach(([nom,sous])=>lien("noods",nom,"https://noodsradio.com/shows",sous));
+
+// icône abstraite pour l'écran d'accueil
+const c=cree("canvas");c.width=c.height=180;
+const g=c.getContext("2d");
+g.fillStyle="#0a0a0a";g.fillRect(0,0,180,180);
+[[50,55,110,"#ff5a36"],[140,70,90,"#2b4cff"],[90,150,100,"#c8ff3d"]].forEach(([x,y,r,col])=>{
+ const d=g.createRadialGradient(x,y,0,x,y,r);
+ d.addColorStop(0,col);d.addColorStop(1,"transparent");
+ g.fillStyle=d;g.fillRect(0,0,180,180);
+});
+g.strokeStyle="rgba(10,10,10,.6)";g.lineWidth=3;
+for(let r=12;r<200;r+=13){g.beginPath();g.arc(118,62,r,0,7);g.stroke();}
+const l=cree("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");
+document.head.append(l);
 </script>
 </body>
 </html>
