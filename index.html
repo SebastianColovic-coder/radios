@@ -21,12 +21,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 <h2>Écouter</h2>
 <div id="radios"></div>
 
-<h2>Sur leur site</h2>
-<div id="sites"></div>
-
-<h2>Genres</h2>
+<h2>Explorer</h2>
 <details><summary>Genres NTS</summary><div id="nts"></div></details>
 <details><summary>Genres Noods</summary><div id="noods"></div></details>
+<details><summary>Sites des radios</summary><div id="sites"></div></details>
 
 <footer id="etat">Touche une radio</footer>
 <audio id="audio"></audio>
@@ -37,17 +35,26 @@ const radios=[
 ["NTS 2","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream2?client=direct"]],
 ["Kiosk Radio","Électronique et éclectique",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"]],
 ["dublab","Expérimental, ambient, éclectique",["https://dublab.out.airtime.pro/dublab_a"]],
-["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"]]
+["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"]],
+["LYL Radio","Expérimental, électronique",["https://radio.lyl.live/hls/live.m3u8"]],
+["The Lot Radio","DJ sets, house, disco",["https://lotradio.out.airtime.pro/lotradio_a","https://nyc-prod-catalyst-0.lp-playback.studio/hls/video+85c28sa2o8wppm58/index.m3u8?video=false"]],
+["Radio alHara","Éclectique, musiques arabes, paroles",["https://n03.radiojar.com/78cxy6wkxtzuv","https://stream.radioalhara.net/ra"]],
+["Refuge Worldwide","Club, émissions engagées",["https://s4.radio.co/s3699c5e49/listen","https://streaming.radio.co/s3699c5e49/listen"]],
+["Radio Panik","Associative, alternative",["https://streaming.domainepublic.net/radiopanik.ogg","https://streaming.domainepublic.net:8000/radiopanik.ogg"]],
+["Radio Campus","Étudiante, alternative",["https://streamer.radiocampus.be/stream.aacplus","https://streamer.radiocampus.be/stream.mp3"]]
 ];
 
 const sites=[
-["Noods Radio","Underground, éclectique","https://noodsradio.com/"],
-["LYL Radio","Expérimental, électronique","https://lyl.live/"],
-["The Lot Radio","DJ sets, house, disco","https://www.thelotradio.com/"],
-["Radio alHara","Éclectique, musiques arabes, paroles","https://www.radioalhara.net/"],
-["Refuge Worldwide","Club, émissions engagées","https://refugeworldwide.com/"],
-["Radio Panik","Associative, alternative","https://www.radiopanik.org/"],
-["Radio Campus","Étudiante, alternative","https://www.radiocampus.be/"]
+["NTS","https://www.nts.live/"],
+["Kiosk Radio","https://kioskradio.com/"],
+["dublab","https://www.dublab.com/"],
+["Noods Radio","https://noodsradio.com/"],
+["LYL Radio","https://lyl.live/"],
+["The Lot Radio","https://www.thelotradio.com/"],
+["Radio alHara","https://www.radioalhara.net/"],
+["Refuge Worldwide","https://refugeworldwide.com/"],
+["Radio Panik","https://www.radiopanik.org/"],
+["Radio Campus","https://www.radiocampus.be/"]
 ];
 
 const genresNTS=[
@@ -145,7 +152,7 @@ radios.forEach(([nom,genre,urls])=>{
  };
 });
 
-sites.forEach(([nom,genre,url])=>ajoute("sites","a",nom+" ↗",genre,url));
+sites.forEach(([nom,url])=>ajoute("sites","a",nom+" ↗","",url));
 genresNTS.forEach(([nom,code])=>ajoute("nts","a",nom+" ↗","","https://www.nts.live/explore/genre/"+code));
 genresNoods.forEach(([nom,sous])=>ajoute("noods","a",nom+" ↗",sous,"https://noodsradio.com/shows"));
 </script>
