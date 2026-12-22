@@ -17,6 +17,46 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:16px 16px 
 <body>
 <h1>Radios</h1>
 <div id="list"></div>
+ <details style="margin:0 0 8px">
+<summary style="padding:14px 16px;border:1px solid #333;border-radius:12px;margin-bottom:8px">Genres NTS</summary>
+<div id="genres"></div>
+</details>
+<a href="https://noodsradio.com/">Site de Noods Radio ↗</a>
+<script>
+[
+["Electronica","electronicadowntempo-electronica"],
+["Ambient","ambientnewage-ambient"],
+["Breaks","housetechno-breaks"],
+["House","housetechno-house"],
+["Garage","ukdance-ukgarage"],
+["Indie Rock","altrockpunk-indie"],
+["Dirty South","hiphoprandb-dirtysouth"],
+["Trap","hiphoprandb-trap"],
+["Soundtrack","other-soundtrack"],
+["Bhangra","asia-bhangra"],
+["Video Game Music","other-video-game-music"],
+["Trip Hop","electronicadowntempo-trip-hop"],
+["Dancehall","caribbean-dancehall"],
+["Hip Hop","hiphoprandb-hiphop"],
+["RNB","hiphoprandb-rnb"],
+["Post Rock","altrockpunk-postrock"],
+["Folk","rock-folk"],
+["Dream Pop","altrockpunk-dreampop"],
+["Experimental","avantgarde-experimental"],
+["Leftfield Pop","other-leftfield-pop"],
+["Electro","housetechno-electro"],
+["Acid","housetechno-acid"],
+["Bass","newclub-bass"],
+["Dubstep","ukdance-dubstep"],
+["Jungle","ukdance-jungle"],
+["Modern Classical","classicalopera-modern-classical"]
+].forEach(([nom,code])=>{
+ const l=document.createElement("a");
+ l.href="https://www.nts.live/explore/genre/"+code;
+ l.textContent=nom+" ↗";
+ document.getElementById("genres").append(l);
+});
+</script>
 <footer id="etat">Touche une radio</footer>
 <audio id="a"></audio>
 <script>
