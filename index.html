@@ -8,66 +8,40 @@
 <meta name="apple-mobile-web-app-title" content="Radios">
 <style>
 body{margin:0;background:#111;color:#fff;font:18px -apple-system,sans-serif;padding:60px 16px 120px}
-button,a{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
+h2{font-size:20px;margin:28px 0 10px}
+button,a,summary{display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:14px 16px;border:1px solid #333;border-radius:12px;background:#1b1b1b;color:#fff;font:inherit;text-align:left;text-decoration:none}
 small{display:block;opacity:.6;font-size:14px}
 button.on{background:#fff;color:#111}
-footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:16px 16px 36px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #333;padding:16px 16px 36px}
 </style>
 </head>
 <body>
 <h1>Radios</h1>
-<div id="list"></div>
- <details style="margin:0 0 8px">
-<summary style="padding:14px 16px;border:1px solid #333;border-radius:12px;margin-bottom:8px">Genres NTS</summary>
-<div id="genres"></div>
-</details>
-<a href="https://noodsradio.com/">Site de Noods Radio ↗</a>
-<script>
-[
-["Electronica","electronicadowntempo-electronica"],
-["Ambient","ambientnewage-ambient"],
-["Breaks","housetechno-breaks"],
-["House","housetechno-house"],
-["Garage","ukdance-ukgarage"],
-["Indie Rock","altrockpunk-indie"],
-["Dirty South","hiphoprandb-dirtysouth"],
-["Trap","hiphoprandb-trap"],
-["Soundtrack","other-soundtrack"],
-["Bhangra","asia-bhangra"],
-["Video Game Music","other-video-game-music"],
-["Trip Hop","electronicadowntempo-trip-hop"],
-["Dancehall","caribbean-dancehall"],
-["Hip Hop","hiphoprandb-hiphop"],
-["RNB","hiphoprandb-rnb"],
-["Post Rock","altrockpunk-postrock"],
-["Folk","rock-folk"],
-["Dream Pop","altrockpunk-dreampop"],
-["Experimental","avantgarde-experimental"],
-["Leftfield Pop","other-leftfield-pop"],
-["Electro","housetechno-electro"],
-["Acid","housetechno-acid"],
-["Bass","newclub-bass"],
-["Dubstep","ukdance-dubstep"],
-["Jungle","ukdance-jungle"],
-["Modern Classical","classicalopera-modern-classical"]
-].forEach(([nom,code])=>{
- const l=document.createElement("a");
- l.href="https://www.nts.live/explore/genre/"+code;
- l.textContent=nom+" ↗";
- document.getElementById("genres").append(l);
-});
-</script>
+
+<h2>Écouter</h2>
+<div id="radios"></div>
+
+<h2>Sur leur site</h2>
+<div id="sites"></div>
+
+<h2>Genres</h2>
+<details><summary>Genres NTS</summary><div id="nts"></div></details>
+<details><summary>Genres Noods</summary><div id="noods"></div></details>
+
 <footer id="etat">Touche une radio</footer>
-<audio id="a"></audio>
+<audio id="audio"></audio>
+
 <script>
 const radios=[
-["NTS 1","Très éclectique, underground","https://stream-relay-geo.ntslive.net/stream?client=direct"],
-["NTS 2","Très éclectique, underground","https://stream-relay-geo.ntslive.net/stream2?client=direct"],
-["Kiosk Radio","Électronique et éclectique","https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"],
-["dublab","Expérimental, ambient, éclectique","https://dublab.out.airtime.pro/dublab_a"],
-["Noods Radio","Underground, éclectique","https://noods-radio.radiocult.fm/stream.m3u8"]
+["NTS 1","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream?client=direct"]],
+["NTS 2","Très éclectique, underground",["https://stream-relay-geo.ntslive.net/stream2?client=direct"]],
+["Kiosk Radio","Électronique et éclectique",["https://kioskradiobxl.out.airtime.pro/kioskradiobxl_b"]],
+["dublab","Expérimental, ambient, éclectique",["https://dublab.out.airtime.pro/dublab_a"]],
+["Noods Radio","Underground, éclectique",["https://noods-radio.radiocult.fm/stream","https://noods-radio.radiocult.fm/stream.m3u8"]]
 ];
+
 const sites=[
+["Noods Radio","Underground, éclectique","https://noodsradio.com/"],
 ["LYL Radio","Expérimental, électronique","https://lyl.live/"],
 ["The Lot Radio","DJ sets, house, disco","https://www.thelotradio.com/"],
 ["Radio alHara","Éclectique, musiques arabes, paroles","https://www.radioalhara.net/"],
@@ -75,34 +49,105 @@ const sites=[
 ["Radio Panik","Associative, alternative","https://www.radiopanik.org/"],
 ["Radio Campus","Étudiante, alternative","https://www.radiocampus.be/"]
 ];
-const a=document.getElementById("a"),etat=document.getElementById("etat"),list=document.getElementById("list");
-let on=null;
-function ajoute(el,nom,genre){
- const s=document.createElement("small");
- s.textContent=genre;
- el.append(nom,s);
- list.append(el);
+
+const genresNTS=[
+["Acid","housetechno-acid"],
+["Ambient","ambientnewage-ambient"],
+["Bass","newclub-bass"],
+["Bhangra","asia-bhangra"],
+["Breaks","housetechno-breaks"],
+["Dancehall","caribbean-dancehall"],
+["Dirty South","hiphoprandb-dirtysouth"],
+["Dream Pop","altrockpunk-dreampop"],
+["Dubstep","ukdance-dubstep"],
+["Electro","housetechno-electro"],
+["Electronica","electronicadowntempo-electronica"],
+["Experimental","avantgarde-experimental"],
+["Folk","rock-folk"],
+["Garage","ukdance-ukgarage"],
+["Hip Hop","hiphoprandb-hiphop"],
+["House","housetechno-house"],
+["Indie Rock","altrockpunk-indie"],
+["Jungle","ukdance-jungle"],
+["Leftfield Pop","other-leftfield-pop"],
+["Modern Classical","classicalopera-modern-classical"],
+["Post Rock","altrockpunk-postrock"],
+["RNB","hiphoprandb-rnb"],
+["Soundtrack","other-soundtrack"],
+["Trap","hiphoprandb-trap"],
+["Trip Hop","electronicadowntempo-trip-hop"],
+["Video Game Music","other-video-game-music"]
+];
+
+const genresNoods=[
+["African / Middle Eastern","Afrobeat, Arabic Disco, Arabic Traditional, Electro Shaabi, Ethiopiques, Highlife, Makossa, Rai, Soukous, Traditional African, Turkish Psych"],
+["Alternative Rock / Punk","Art Rock, Garage Rock, Glam Rock, Goth, Grunge, Hardcore Punk, Indie, Noise Rock, Post-Rock, Punk, Shoegaze"],
+["Ambient / Avant Garde","Ambient, Avant-Garde, Cosmic, Dark Ambient, Drone, Experimental, Field Recordings, Fourth World, Musique Concrète, New Age, Noise, Vaporwave"],
+["Asia","Bollywood, Chinese Traditional, Gamelan, Indian Classical, J-Pop, Japanese Traditional, K-Pop, Molam, Raga"],
+["Caribbean","Calypso, Dancehall, Digi-Dub, Dub, Lovers Rock, Reggae, Rocksteady, Ska, Steppas, Zouk"],
+["Classical / Opera","Chamber Music, Choral, Classical, Minimalism, Modern Classical, Opera"],
+["Club","Afrobeats, Amapiano, Baile Funk, Ballroom, Baltimore, Bass, Club, Deconstructed, Footwork, GQOM, Jersey, PC Music, Post Club, Reggaeton"],
+["Electronica / Downtempo","Beats, Computer Music, Downtempo, Dungeon, Electronica, Glitch, IDM, Trip Hop"],
+["Folk","Celtic, Folk, Folk Rock, Freak Folk, Psychedelic Folk"],
+["Hip-Hop / R&B","Alt R&B, Chopped & Screwed, Dirty South, Experimental Hip-Hop, Hip-Hop, Illbient, Lo-Fi Hip-Hop, Memphis, R&B, Rap, Trap, UK Drill, US Drill"],
+["House / Techno","Acid, Ambient House, Ambient Techno, Balearic, Breakbeat, Breakcore, Breaks, Broken Beat, Chicago House, Chug, Deep House, Dub Techno, Electro, Gabber, House, Leftfield House, Leftfield Techno, Minimal, Tech House, Techno, Trance, UK Techno"],
+["Jazz","Acid Jazz, Ambient Jazz, Contemporary Jazz, Free Jazz, Jazz, Jazz Funk, Jazz Fusion, Latin Jazz, Lounge, Soul Jazz, Spiritual Jazz"],
+["Latin / Brazilian","Bossa Nova, Brazilian, Cuban, Cumbia, Flamenco, Latin, Salsa, Samba"],
+["Other","Acapella, Alt-Pop, Australian Indigenous Music, Library, Live Performance, Pop, Psychedelic, Sketch, Soundtrack, Spoken Word, Talk, Video Game"],
+["Post Punk / New Wave","Cold wave, EBM, Industrial, Neo Folk, New Beat, New Wave, No Wave, Post-Punk, Synth Pop, Synthwave"],
+["Rock / Metal","Alternative Country, Alternative Rock, Black Metal, Classic Rock, Country, Death Metal, Doom, Heavy Metal, Krautrock, Metal, Prog Rock, Psychedelic Rock, Rock, Rock N Roll, Sludge, Soft Rock, Stoner Rock, Surf, Thrash, Yacht Rock"],
+["Soul / Disco","Afro Disco, Blues, Boogie, Cosmic Disco, Cosmic Funk, Disco, Doo Wop, Funk, Gospel, Italo, Leftfield Disco, Neo-Soul, Rare Groove, Rhythm & Blues, Slow Jams, Soul, Street Soul"],
+["UK","Bassline, Drum & Bass, Dubstep, Garage, Grime, Hardcore, Jungle, Rave, UK Funky"]
+];
+
+const $=id=>document.getElementById(id);
+const audio=$("audio"),etat=$("etat");
+let actif=null,essai=0;
+
+function ajoute(zone,type,titre,detail,url){
+ const el=document.createElement(type);
+ el.append(titre);
+ if(detail){const s=document.createElement("small");s.textContent=detail;el.append(s);}
+ if(url)el.href=url;
+ $(zone).append(el);
+ return el;
 }
-radios.forEach(([nom,genre,url])=>{
- const b=document.createElement("button");
+
+function arrete(){
+ essai++;
+ audio.pause();
+ if(actif)actif.classList.remove("on");
+ actif=null;
+ etat.textContent="Arrêté";
+}
+
+function joue(nom,urls,i,numero){
+ audio.src=urls[i];
+ audio.play()
+  .then(()=>{if(numero===essai)etat.textContent="▶ "+nom;})
+  .catch(()=>{
+   if(numero!==essai)return;
+   if(i+1<urls.length)joue(nom,urls,i+1,numero);
+   else etat.textContent=nom+" : indisponible";
+  });
+}
+
+radios.forEach(([nom,genre,urls])=>{
+ const b=ajoute("radios","button",nom,genre);
  b.onclick=()=>{
-  const meme=on===b;
-  a.pause();
-  if(on)on.classList.remove("on");
-  on=null;
-  if(meme){etat.textContent="Arrêté";return;}
-  on=b;b.classList.add("on");
+  const meme=actif===b;
+  arrete();
+  if(meme)return;
+  actif=b;
+  b.classList.add("on");
   etat.textContent="Chargement : "+nom;
-  a.src=url;
-  a.play().then(()=>{if(on===b)etat.textContent="▶ "+nom;}).catch(()=>{if(on===b)etat.textContent=nom+" : indisponible";});
+  joue(nom,urls,0,essai);
  };
- ajoute(b,nom,genre);
 });
-sites.forEach(([nom,genre,url])=>{
- const l=document.createElement("a");
- l.href=url;
- ajoute(l,nom+" ↗",genre);
-});
+
+sites.forEach(([nom,genre,url])=>ajoute("sites","a",nom+" ↗",genre,url));
+genresNTS.forEach(([nom,code])=>ajoute("nts","a",nom+" ↗","","https://www.nts.live/explore/genre/"+code));
+genresNoods.forEach(([nom,sous])=>ajoute("noods","a",nom+" ↗",sous,"https://noodsradio.com/shows"));
 </script>
 </body>
 </html>
