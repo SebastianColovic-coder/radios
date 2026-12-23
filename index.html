@@ -39,6 +39,15 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 #menu button{height:min(150px,20vh)}
 #page{grid-template-columns:48px 1fr}
 .t b{white-space:pre-line;text-align:center;font:700 14px/1.3 "Helvetica Neue",Helvetica,sans-serif;letter-spacing:.04em}
+#menu{gap:12px}
+#menu button{height:min(140px,16vh);font-size:15px}
+#deep{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px}
+.d{padding:0;border:0;background:none;color:#111;text-align:left;font:italic 17px Georgia,serif}
+.d img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px;background:#c9c5bb}
+.d.on{color:#ff3b00}
+.d.on img{outline:3px solid #ff3b00}
+.saut{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.saut button{padding:12px;border:1px solid #111;background:none;color:#111;font:italic 17px Georgia,serif}
 </style>
 </head>
 <body>
@@ -46,6 +55,7 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
  <nav id="menu">
   <button data-p="d-nts">Genres NTS</button>
   <button data-p="d-noods">Genres Noods</button>
+  <button data-p="d-deep">Deep Search</button>
   <button data-p="d-sites">Sites des radios</button>
  </nav>
  <div id="radios"></div>
@@ -53,6 +63,9 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 
 <dialog id="d-nts"><form method="dialog"><button class="x">← retour</button></form><div id="nts"></div></dialog>
 <dialog id="d-noods"><form method="dialog"><button class="x">← retour</button></form><div id="noods"></div></dialog>
+<dialog id="d-deep"><form method="dialog"><button class="x">← retour</button></form>
+<div class="saut"><button data-s="-300">−5 min</button><button data-s="0">pause</button><button data-s="300">+5 min</button></div>
+<div id="deep"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
 <footer id="etat">○ silence</footer>
@@ -176,6 +189,102 @@ function lien(zone,titre,url,detail,domaine){
 sites.forEach(([nom,d])=>lien("sites",nom,"https://"+d+"/","",d));
 genresNTS.forEach(([nom,code])=>lien("nts",nom,"https://www.nts.live/explore/genre/"+code));
 genresNoods.forEach(([nom,sous])=>lien("noods",nom,"https://noodsradio.com/shows",sous));
+
+// Deep Search (FIP) : [titre, audio, image]
+let episodes=[
+[
+"Déc. 2026",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/a2e6fbf8-b2e0-4e4b-8cfd-bbb79b562a32/26758-05.12.2026-ITEMA_24780709-2026Y53750S0339-ZEN_7_CE600597-E5DF-11F1-9088-00505683E380-25-98e8fdfda1159eb0bace5a8dcd6b7604.m4a",
+"https://www.radiofrance.fr/pikapi/images/3be06734-f666-49e1-86cd-18ef398cc3f7/1400x1400"
+],
+[
+"Nov. 2026",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/f11b284b-10c2-4bfb-9eee-224f94661aca/26758-08.11.2026-ITEMA_24743868-2026Y53750S0311-NET_MFP_6DBCD705-5571-443F-AD2C-122E11751931-25-d370f41f1f04cc09aff9d18c89507386.m4a",
+"https://www.radiofrance.fr/pikapi/images/3be06734-f666-49e1-86cd-18ef398cc3f7/1400x1400"
+],
+[
+"Oct. 2026",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/ee46a163-1c06-49e1-8bf4-50a4f267574d/26758-04.10.2026-ITEMA_24698026-2026Y53750S0276-NET_MFP_DB270074-DB07-440F-BA20-4A73540C0F29-25-add28181f5f28585a60ec76c03234f91.m4a",
+"https://www.radiofrance.fr/pikapi/images/3be06734-f666-49e1-86cd-18ef398cc3f7/1400x1400"
+],
+[
+"Sept. 2026",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/bd8e10eb-4c67-43a1-b842-acfa02c090ad/26758-06.09.2026-ITEMA_24660262-2026Y53750S0248-NET_MFP_D8EEF6F4-9565-48BD-9CB4-F0444AD78ABF-25-9d4c896a55aa5cc7535e7f123edcb559.m4a",
+"https://www.radiofrance.fr/pikapi/images/a27dcc74-751d-4074-ad04-a19e7f302058/1400x1400"
+],
+[
+"2017 / 2026",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/aacb0b21-5801-49db-9eca-4344586d9605/26758-01.02.2026-ITEMA_24592360-2026Y53750S5031-NET_MFP_FB75EF46-2F84-4490-A9C8-4FBC8C8D4465-25-38eb6e502d7f2e9e18ea6ad572c22c4e.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+],
+[
+"2007 / 2016",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/1bf546b8-7701-4ac6-ac72-6747fb84a094/26758-01.02.2026-ITEMA_24592360-2026Y53750S4031-NET_MFP_27FCB718-756C-4353-A115-1E0C963FE7D8-25-63f182b1ef1175a6670e8a4bc19d71cc.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+],
+[
+"1997 / 2006",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/d8265bf4-5dc0-4214-99ec-c60f9b236c37/26758-01.02.2026-ITEMA_24592360-2026Y53750S3031-NET_MFP_6DCB6C26-73B9-4C46-B3AD-80EE039B1E37-25-c622b112a74b912b3fe074f6833cc944.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+],
+[
+"1987 / 1996",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/e970b416-b9f9-4cdc-803f-4e8e6a789f02/26758-01.02.2026-ITEMA_24592360-2026Y53750S2031-NET_MFP_EF80B69F-B8E9-41C9-9DDA-9F4F12C3E3AC-25-a460edb390cf77fbe0350a28db93d679.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+],
+[
+"1977 / 1986",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/1ed50aa7-e358-4619-a464-5d80de9b9d8c/26758-01.02.2026-ITEMA_24592360-2026Y53750S1031-NET_MFP_64AA7D01-E1CC-43B5-B9C7-47CF8C6769D6-25-a35816bfd41679f74eabbfef013f459f.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+],
+[
+"1966 / 1976",
+"https://proxycast.radiofrance.fr/0760f712-f39e-4aba-a3f2-891453f91f66/bf68e7d0-a6c6-4852-9986-b30d01811ee4/bf6f320d-83bc-4b08-b3ac-a912e2220b29/26758-31.01.2026-ITEMA_24519571-2026Y53750S0031-NET_MFP_D9FFA06C-5661-4E07-93ED-CA368E96B7D2-25-0c07eb103671c656b0ce62e2cc0d7a97.m4a",
+"https://www.radiofrance.fr/pikapi/images/6e996d71-68a2-422e-b279-69c8f4e6d2c9/1400x1400"
+]
+];
+
+function montreEpisodes(){
+ $("deep").textContent="";
+ episodes.forEach(([titre,url,image])=>{
+  const b=cree("button"),img=cree("img");
+  b.className="d";
+  img.src=image;img.alt="";img.loading="lazy";
+  b.append(img,titre);
+  b.onclick=()=>{
+   if(actif===b){audio.paused?audio.play():audio.pause();return;}
+   arrete();
+   actif=b;
+   b.classList.add("on");
+   etat.textContent="… Deep Search "+titre;
+   joue("Deep Search "+titre,[url],0,essai);
+  };
+  $("deep").append(b);
+ });
+}
+montreEpisodes();
+
+document.querySelectorAll(".saut button").forEach(s=>s.onclick=()=>{
+ if(!actif||!actif.classList.contains("d"))return;
+ const n=+s.dataset.s;
+ if(n)audio.currentTime=Math.max(0,audio.currentTime+n);
+ else audio.paused?audio.play():audio.pause();
+});
+
+// liste à jour depuis le flux officiel, si le serveur l'autorise
+fetch("https://radiofrance-podcast.net/podcast09/rss_25253.xml")
+ .then(r=>r.text())
+ .then(t=>{
+  const vus=new Set(),liste=[];
+  new DOMParser().parseFromString(t,"text/xml").querySelectorAll("item").forEach(item=>{
+   const titre=(item.querySelector("title")?.textContent||"").replace(/.*Search\s*/,"").trim();
+   const url=item.querySelector("enclosure")?.getAttribute("url");
+   const image=item.getElementsByTagName("itunes:image")[0]?.getAttribute("href")||"";
+   if(url&&!vus.has(titre)){vus.add(titre);liste.push([titre,url,image]);}
+  });
+  if(liste.length&&!(actif&&actif.classList.contains("d"))){episodes=liste;montreEpisodes();}
+ })
+ .catch(()=>{});
 
 // icône abstraite pour l'écran d'accueil
 const c=cree("canvas");c.width=c.height=180;
