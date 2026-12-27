@@ -48,6 +48,9 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 .d.on img{outline:3px solid #ff3b00}
 .saut{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .saut button{padding:12px;border:1px solid #111;background:none;color:#111;font:italic 17px Georgia,serif}
+body{padding-bottom:200px}
+#titre{font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#titre:empty{display:none}
 </style>
 </head>
 <body>
@@ -68,7 +71,7 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 <div id="deep"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
-<footer id="etat">○ silence</footer>
+<footer><div id="etat">○ silence</div><div id="titre"></div></footer>
 <audio id="audio"></audio>
 
 <script>
@@ -285,6 +288,34 @@ fetch("https://radiofrance-podcast.net/podcast09/rss_25253.xml")
   if(liste.length&&!(actif&&actif.classList.contains("d"))){episodes=liste;montreEpisodes();}
  })
  .catch(()=>{});
+
+// titre en cours, pour les radios qui le publient
+const lireJSON=url=>fetch(url,{cache:"no-store"}).then(r=>r.json());
+const nts=canal=>lireJSON("https://www.nts.live/api/v2/live?m="+Math.floor(Date.now()/60000))
+ .then(d=>{const n=d.results.find(r=>r.channel_name===canal).now;return n.embeds?.details?.name||n.broadcast_title;});
+const airtime=station=>lireJSON("https://"+station+".airtime.pro/api/live-info-v2")
+ .then(d=>d.tracks?.current?.name||d.shows?.current?.name);
+const sources={
+ "NTS 1":()=>nts("1"),
+ "NTS 2":()=>nts("2"),
+ "Kiosk Radio":()=>airtime("kioskradiobxl"),
+ "dublab":()=>airtime("dublab"),
+ "Refuge Worldwide":()=>lireJSON("https://public.radio.co/stations/s3699c5e49/status").then(d=>d.current_track?.title)
+};
+let enCours="";
+
+function majTitre(){
+ const nom=etat.textContent.startsWith("● ")?etat.textContent.slice(2):"";
+ if(nom!==enCours){enCours=nom;$("titre").textContent="";}
+ if(!nom)return;
+ if(!sources[nom]){if(!nom.startsWith("Deep Search"))$("titre").textContent="titre non communiqué";return;}
+ sources[nom]()
+  .then(t=>{if(nom===enCours)$("titre").textContent=t?decode(t):"titre non communiqué";})
+  .catch(()=>{if(nom===enCours&&!$("titre").textContent)$("titre").textContent="titre indisponible";});
+}
+const decode=t=>new DOMParser().parseFromString(t,"text/html").documentElement.textContent.replace(/^\s*-\s*/,"");
+new MutationObserver(majTitre).observe(etat,{childList:true});
+setInterval(majTitre,30000);
 
 // icône abstraite pour l'écran d'accueil
 const c=cree("canvas");c.width=c.height=180;
