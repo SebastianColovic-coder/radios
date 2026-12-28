@@ -52,6 +52,8 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 body{padding-bottom:200px}
 #titre{font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #titre:empty{display:none}
+footer #sp{display:inline-block;margin-top:10px;padding:8px 14px;border:1px solid #111;border-radius:20px;font:13px ui-monospace,Menlo,monospace}
+footer #sp[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -72,7 +74,7 @@ body{padding-bottom:200px}
 <div id="deep"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
-<footer><div id="etat">○ silence</div><div id="titre"></div></footer>
+<footer><div id="etat">○ silence</div><div id="titre"></div><a id="sp" target="_blank" rel="noopener" hidden>+ Spotify ↗</a></footer>
 <audio id="audio"></audio>
 
 <script>
@@ -289,6 +291,13 @@ fetch("https://radiofrance-podcast.net/podcast09/rss_25253.xml")
   if(liste.length&&!(actif&&actif.classList.contains("d"))){episodes=liste;montreEpisodes();}
  })
  .catch(()=>{});
+
+// recherche Spotify, seulement pour les radios qui peuvent annoncer un morceau
+new MutationObserver(()=>{
+ const t=$("titre").textContent,ok=["Kiosk Radio","dublab","Refuge Worldwide"].includes(enCours)&&t&&!t.startsWith("titre ");
+ $("sp").hidden=!ok;
+ if(ok)$("sp").href="https://open.spotify.com/search/"+encodeURIComponent(t.replace(/ - /g," "));
+}).observe($("titre"),{childList:true});
 
 // titre en cours, pour les radios qui le publient
 const lireJSON=url=>fetch(url,{cache:"no-store"}).then(r=>r.json());
