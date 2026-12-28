@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>◉</title>
+<title>Radios</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="◉">
+<meta name="apple-mobile-web-app-title" content="Radios">
 <style>
 html{background:#ebe8e1}
 body{margin:0;color:#111;font:17px "Helvetica Neue",Helvetica,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 14px 170px}
@@ -317,19 +318,6 @@ const decode=t=>new DOMParser().parseFromString(t,"text/html").documentElement.t
 new MutationObserver(majTitre).observe(etat,{childList:true});
 setInterval(majTitre,30000);
 
-// icône abstraite pour l'écran d'accueil
-const c=cree("canvas");c.width=c.height=180;
-const g=c.getContext("2d");
-g.fillStyle="#0a0a0a";g.fillRect(0,0,180,180);
-[[50,55,110,"#ff5a36"],[140,70,90,"#2b4cff"],[90,150,100,"#c8ff3d"]].forEach(([x,y,r,col])=>{
- const d=g.createRadialGradient(x,y,0,x,y,r);
- d.addColorStop(0,col);d.addColorStop(1,"transparent");
- g.fillStyle=d;g.fillRect(0,0,180,180);
-});
-g.strokeStyle="rgba(10,10,10,.6)";g.lineWidth=3;
-for(let r=12;r<200;r+=13){g.beginPath();g.arc(118,62,r,0,7);g.stroke();}
-const l=cree("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");
-document.head.append(l);
 </script>
 </body>
 </html>
