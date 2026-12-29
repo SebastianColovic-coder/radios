@@ -28,9 +28,30 @@ jobs:
           with open("episodes.json","w",encoding="utf-8") as f:
               json.dump(liste,f,ensure_ascii=False,indent=0)
           FIN
+      - name: Lire Lysergic Factory
+        if: always()
+        run: |
+          python3 - <<'FIN'
+          import json,re,urllib.request,xml.etree.ElementTree as ET
+          flux="https://www.radiocampus.be/emissions/lysergic-factory/podcasts.rss"
+          demande=urllib.request.Request(flux,headers={"User-Agent":"Mozilla/5.0"})
+          racine=ET.fromstring(urllib.request.urlopen(demande,timeout=60).read())
+          liste=[]
+          for item in racine.iter("item"):
+              titre=item.findtext("title","")
+              date=re.search(r"\d{2}/\d{2}/\d{4}",titre)
+              audio=item.find("enclosure")
+              if audio is None: continue
+              liste.append([date.group() if date else titre,audio.get("url").replace("http://","https://")])
+              if len(liste)==24: break
+          if not liste: raise SystemExit("flux vide")
+          with open("lysergic.json","w",encoding="utf-8") as f:
+              json.dump(liste,f,ensure_ascii=False,indent=0)
+          FIN
       - name: Enregistrer
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add episodes.json
-          git diff --cached --quiet || (git commit -m "Nouveaux episodes Deep Search" && git push)
+          for f in episodes.json lysergic.json; do [ -f $f ] && git add $f; done
+          git diff --cached --quiet || (git commit -m "Nouveaux episodes" && git push)
