@@ -41,8 +41,9 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 #page{grid-template-columns:48px 1fr}
 .t b{white-space:pre-line;text-align:center;font:700 14px/1.3 "Helvetica Neue",Helvetica,sans-serif;letter-spacing:.04em}
 #menu{gap:12px}
-#menu button{height:min(140px,16vh);font-size:15px}
-#deep{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:10px;padding-top:12px}
+#menu button{height:min(130px,12.5vh);font-size:14px}
+#menu{gap:8px}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:10px;padding-top:12px}
 .d{padding:0;border:0;background:none;color:#111;text-align:left;font:italic 12px/1.3 Georgia,serif}
 .d img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px;background:#c9c5bb}
 .d.on{color:#ff3b00}
@@ -52,8 +53,8 @@ small{display:block;opacity:.6;font:14px/1.4 "Helvetica Neue",sans-serif;margin-
 body{padding-bottom:200px}
 #titre{font:13px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #titre:empty{display:none}
-footer #sp{display:inline-block;margin-top:10px;padding:8px 14px;border:1px solid #111;border-radius:20px;font:13px ui-monospace,Menlo,monospace}
-footer #sp[hidden]{display:none}
+footer #sz{display:inline-block;margin-top:10px;padding:10px 18px;border:1px solid #111;border-radius:22px;font:14px ui-monospace,Menlo,monospace}
+footer #sz[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -62,6 +63,7 @@ footer #sp[hidden]{display:none}
   <button data-p="d-nts">Genres NTS</button>
   <button data-p="d-noods">Genres Noods</button>
   <button data-p="d-deep">Deep Search</button>
+  <button data-p="d-lys">Lysergic</button>
   <button data-p="d-sites">Sites des radios</button>
  </nav>
  <div id="radios"></div>
@@ -71,10 +73,13 @@ footer #sp[hidden]{display:none}
 <dialog id="d-noods"><form method="dialog"><button class="x">← retour</button></form><div id="noods"></div></dialog>
 <dialog id="d-deep"><form method="dialog"><button class="x">← retour</button></form>
 <div class="saut"><button data-s="-300">−5 min</button><button data-s="0">pause</button><button data-s="300">+5 min</button></div>
-<div id="deep"></div></dialog>
+<div id="deep" class="grille"></div></dialog>
+<dialog id="d-lys"><form method="dialog"><button class="x">← retour</button></form>
+<div class="saut"><button data-s="-300">−5 min</button><button data-s="0">pause</button><button data-s="300">+5 min</button></div>
+<div id="lys" class="grille"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
-<footer><div id="etat">○ silence</div><div id="titre"></div><a id="sp" target="_blank" rel="noopener" hidden>+ Spotify ↗</a></footer>
+<footer><div id="etat">○ silence</div><div id="titre"></div><a id="sz" href="shortcuts://run-shortcut?name=Shazam" hidden>◎ Shazam</a></footer>
 <audio id="audio"></audio>
 
 <script>
@@ -250,9 +255,21 @@ let episodes=[
 ]
 ];
 
-function montreEpisodes(){
- $("deep").textContent="";
- episodes.forEach(([titre,url,image])=>{
+// Lysergic Factory, DJ Morpheus (Radio Campus)
+const imageLys="https://www.radiocampus.be/media/cache/f4/ad/f4adc8ce099fc848cc573c800b623d0d.png";
+let lysergic=[
+["08/12/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-08122026_02942__1.mp3",imageLys],
+["01/12/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-01122026_02906__1.mp3",imageLys],
+["24/11/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-24112026_02849__1.mp3",imageLys],
+["17/11/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-17112026_02819__1.mp3",imageLys],
+["10/11/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-10112026_02764__1.mp3",imageLys],
+["03/11/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-03112026_02720__1.mp3",imageLys],
+["27/10/2026","https://www.radiocampus.be/media/sounds/lysergic-factory/dj-morpheus-lysergic-factory-27102026_02677__1.mp3",imageLys]
+];
+
+function montre(zone,liste,serie){
+ $(zone).textContent="";
+ liste.forEach(([titre,url,image])=>{
   const b=cree("button"),img=cree("img");
   b.className="d";
   img.src=image;img.alt="";img.loading="lazy";
@@ -262,13 +279,16 @@ function montreEpisodes(){
    arrete();
    actif=b;
    b.classList.add("on");
-   etat.textContent="… Deep Search "+titre;
-   joue("Deep Search "+titre,[url],0,essai);
+   etat.textContent="… "+serie+" "+titre;
+   joue(serie+" "+titre,[url],0,essai);
   };
-  $("deep").append(b);
+  $(zone).append(b);
  });
 }
+const montreEpisodes=()=>montre("deep",episodes,"Deep Search");
+const montreLys=()=>montre("lys",lysergic,"Lysergic");
 montreEpisodes();
+montreLys();
 
 document.querySelectorAll(".saut button").forEach(s=>s.onclick=()=>{
  if(!actif||!actif.classList.contains("d"))return;
@@ -277,27 +297,23 @@ document.querySelectorAll(".saut button").forEach(s=>s.onclick=()=>{
  else audio.paused?audio.play():audio.pause();
 });
 
-// liste à jour depuis le flux officiel, si le serveur l'autorise
-fetch("https://radiofrance-podcast.net/podcast09/rss_25253.xml")
- .then(r=>r.text())
- .then(t=>{
-  const vus=new Set(),liste=[];
-  new DOMParser().parseFromString(t,"text/xml").querySelectorAll("item").forEach(item=>{
-   const titre=(item.querySelector("title")?.textContent||"").replace(/.*Search\s*/,"").trim();
-   const url=item.querySelector("enclosure")?.getAttribute("url");
-   const image=item.getElementsByTagName("itunes:image")[0]?.getAttribute("href")||"";
-   if(url&&!vus.has(titre)){vus.add(titre);liste.push([titre,url,image]);}
-  });
+// liste mise à jour chaque jour par GitHub (episodes.json)
+fetch("https://raw.githubusercontent.com/SebastianColovic-coder/radios/main/episodes.json",{cache:"no-store"})
+ .then(r=>r.json())
+ .then(liste=>{
   if(liste.length&&!(actif&&actif.classList.contains("d"))){episodes=liste;montreEpisodes();}
  })
  .catch(()=>{});
 
-// recherche Spotify, seulement pour les radios qui peuvent annoncer un morceau
-new MutationObserver(()=>{
- const t=$("titre").textContent,ok=["Kiosk Radio","dublab","Refuge Worldwide"].includes(enCours)&&t&&!t.startsWith("titre ");
- $("sp").hidden=!ok;
- if(ok)$("sp").href="https://open.spotify.com/search/"+encodeURIComponent(t.replace(/ - /g," "));
-}).observe($("titre"),{childList:true});
+fetch("https://raw.githubusercontent.com/SebastianColovic-coder/radios/main/lysergic.json",{cache:"no-store"})
+ .then(r=>r.json())
+ .then(liste=>{
+  if(liste.length&&!(actif&&actif.classList.contains("d"))){lysergic=liste.map(([t,u])=>[t,u,imageLys]);montreLys();}
+ })
+ .catch(()=>{});
+
+// bouton Shazam, visible pendant l'écoute
+new MutationObserver(()=>{$("sz").hidden=!etat.textContent.startsWith("● ");}).observe(etat,{childList:true});
 
 // titre en cours, pour les radios qui le publient
 const lireJSON=url=>fetch(url,{cache:"no-store"}).then(r=>r.json());
@@ -318,7 +334,7 @@ function majTitre(){
  const nom=etat.textContent.startsWith("● ")?etat.textContent.slice(2):"";
  if(nom!==enCours){enCours=nom;$("titre").textContent="";}
  if(!nom)return;
- if(!sources[nom]){if(!nom.startsWith("Deep Search"))$("titre").textContent="titre non communiqué";return;}
+ if(!sources[nom]){if(!/^(Deep Search|Lysergic) /.test(nom))$("titre").textContent="titre non communiqué";return;}
  sources[nom]()
   .then(t=>{if(nom===enCours)$("titre").textContent=t?decode(t):"titre non communiqué";})
   .catch(()=>{if(nom===enCours&&!$("titre").textContent)$("titre").textContent="titre indisponible";});
