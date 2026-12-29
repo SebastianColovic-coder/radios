@@ -67,6 +67,11 @@ footer #sz{margin:0 0 0 auto}
 #pos{flex:1;min-width:0;height:28px;accent-color:#ff3b00}
 #menu{top:calc(50% - 95px)}
 #menu button{height:min(116px,11.5vh)}
+.t .now{position:absolute;left:0;right:0;top:24px;padding:5px 7px;background:#ebe8e1;color:#111;font:10px/1.35 ui-monospace,Menlo,monospace;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.t .now:empty{display:none}
+.t.on::after{z-index:1}
+#menu{top:calc(50% - 95px)}
+#menu button{height:min(96px,10vh)}
 </style>
 </head>
 <body>
@@ -76,7 +81,8 @@ footer #sz{margin:0 0 0 auto}
   <button data-p="d-noods">Genres Noods</button>
   <button data-p="d-deep">Deep Search</button>
   <button data-p="d-lys">Lysergic</button>
-  <button data-p="d-sites">Sites des radios</button>
+  <button data-p="d-tab">Taboulé</button>
+  <button data-p="d-sites">Sites</button>
  </nav>
  <div id="radios"></div>
 </div>
@@ -87,6 +93,8 @@ footer #sz{margin:0 0 0 auto}
 <div id="deep" class="grille"></div></dialog>
 <dialog id="d-lys"><form method="dialog"><button class="x">← retour</button></form>
 <div id="lys" class="grille"></div></dialog>
+<dialog id="d-tab"><form method="dialog"><button class="x">← retour</button></form>
+<div id="tab" class="grille"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
 <footer><div id="etat">○ silence</div><div id="titre"></div><div id="temps" hidden><input id="pos" type="range" min="0" value="0" step="1" aria-label="position"><span id="duree"></span></div>
@@ -303,6 +311,12 @@ const montreEpisodes=()=>montre("deep",episodes,"Deep Search");
 const montreLys=()=>montre("lys",lysergic,"Lysergic");
 montreEpisodes();
 montreLys();
+// Taboulé barbu (Campus FM)
+const imageTab="https://img.podcasts.nu/taboule-barbu-ddff6a31a9a6.jpeg?w=400";
+montre("tab",[
+["2 · New Golden Dubby Era","https://op3.dev/e,pg=10490853-e95c-53da-b39e-3918f94283b0/www.vodio.fr/emissions/_campusfm_icXPC6VWndWmQisOY6Xo/taboule-barbu-2-new-golden-dubby-era.mp3",imageTab],
+["1 · Retrouvailles","https://op3.dev/e,pg=10490853-e95c-53da-b39e-3918f94283b0/www.vodio.fr/emissions/_campusfm_icXPC6VWndWmQisOY6Xo/taboule-barbu-1-retrouvailles.mp3",imageTab]
+],"Taboulé");
 
 // liste mise à jour chaque jour par GitHub (episodes.json)
 fetch("https://raw.githubusercontent.com/SebastianColovic-coder/radios/main/episodes.json",{cache:"no-store"})
@@ -341,7 +355,7 @@ function majTitre(){
  const nom=etat.textContent.startsWith("● ")?etat.textContent.slice(2):"";
  if(nom!==enCours){enCours=nom;$("titre").textContent="";}
  if(!nom)return;
- if(!sources[nom]){if(!/^(Deep Search|Lysergic) /.test(nom))$("titre").textContent="titre non communiqué";return;}
+ if(!sources[nom]){if(!/^(Deep Search|Lysergic|Taboulé) /.test(nom))$("titre").textContent="titre non communiqué";return;}
  sources[nom]()
   .then(t=>{if(nom===enCours)$("titre").textContent=t?decode(t):"titre non communiqué";})
   .catch(()=>{if(nom===enCours&&!$("titre").textContent)$("titre").textContent="titre indisponible";});
@@ -384,6 +398,21 @@ if("mediaSession" in navigator){
  ms.setActionHandler("play",lecture);
  ms.setActionHandler("pause",()=>audio.pause());
 }
+
+// ce qui passe en direct, affiché sur chaque tuile
+function directs(){
+ if(document.hidden)return;
+ document.querySelectorAll("#radios .t").forEach(b=>{
+  const source=sources[b.getAttribute("aria-label")];
+  if(!source)return;
+  const zone=b.querySelector(".now")||b.appendChild(cree("span",""));
+  zone.className="now";
+  source().then(t=>zone.textContent=t?decode(t):"").catch(()=>zone.textContent="");
+ });
+}
+directs();
+setInterval(directs,60000);
+document.addEventListener("visibilitychange",directs);
 
 </script>
 </body>
