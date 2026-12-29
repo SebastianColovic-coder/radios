@@ -55,6 +55,18 @@ body{padding-bottom:200px}
 #titre:empty{display:none}
 footer #sz{display:inline-block;margin-top:10px;padding:10px 18px;border:1px solid #111;border-radius:22px;font:14px ui-monospace,Menlo,monospace}
 footer #sz[hidden]{display:none}
+dialog{position:fixed;inset:0;z-index:1;overflow:auto;padding-bottom:300px}
+footer{z-index:2;padding-top:24px}
+body{padding-bottom:270px}
+#etat{font-size:26px}
+#barre{display:flex;align-items:center;gap:10px;margin-top:10px}
+#barre button{width:52px;height:52px;flex:none;border:1px solid #111;border-radius:50%;background:none;color:#111;font:18px ui-monospace,Menlo,monospace;padding:0}
+#barre button[hidden],#temps[hidden]{display:none}
+footer #sz{margin:0 0 0 auto}
+#temps{display:flex;align-items:center;gap:10px;margin-top:8px;font:12px ui-monospace,Menlo,monospace}
+#pos{flex:1;min-width:0;height:28px;accent-color:#ff3b00}
+#menu{top:calc(50% - 95px)}
+#menu button{height:min(116px,11.5vh)}
 </style>
 </head>
 <body>
@@ -72,14 +84,13 @@ footer #sz[hidden]{display:none}
 <dialog id="d-nts"><form method="dialog"><button class="x">← retour</button></form><div id="nts"></div></dialog>
 <dialog id="d-noods"><form method="dialog"><button class="x">← retour</button></form><div id="noods"></div></dialog>
 <dialog id="d-deep"><form method="dialog"><button class="x">← retour</button></form>
-<div class="saut"><button data-s="-300">−5 min</button><button data-s="0">pause</button><button data-s="300">+5 min</button></div>
 <div id="deep" class="grille"></div></dialog>
 <dialog id="d-lys"><form method="dialog"><button class="x">← retour</button></form>
-<div class="saut"><button data-s="-300">−5 min</button><button data-s="0">pause</button><button data-s="300">+5 min</button></div>
 <div id="lys" class="grille"></div></dialog>
 <dialog id="d-sites"><form method="dialog"><button class="x">← retour</button></form><div id="sites"></div></dialog>
 
-<footer><div id="etat">○ silence</div><div id="titre"></div><a id="sz" href="shortcuts://run-shortcut?name=Shazam" hidden>◎ Shazam</a></footer>
+<footer><div id="etat">○ silence</div><div id="titre"></div><div id="temps" hidden><input id="pos" type="range" min="0" value="0" step="1" aria-label="position"><span id="duree"></span></div>
+<div id="barre"><button id="pp" aria-label="lecture ou pause">▶︎</button><button id="stop" aria-label="stop">■</button><button class="ep" data-s="-300" hidden>−5</button><button class="ep" data-s="300" hidden>+5</button><a id="sz" href="shortcuts://run-shortcut?name=Shazam" hidden>◎ Shazam</a></div></footer>
 <audio id="audio"></audio>
 
 <script>
@@ -186,7 +197,10 @@ radios.forEach(([nom,urls,domaine,marque],n)=>{
  $("radios").append(b);
 });
 
-document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>$(b.dataset.p).showModal());
+document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+ $(b.dataset.p).show();
+});
 
 function lien(zone,titre,url,detail,domaine){
  const a=cree("a");
@@ -290,13 +304,6 @@ const montreLys=()=>montre("lys",lysergic,"Lysergic");
 montreEpisodes();
 montreLys();
 
-document.querySelectorAll(".saut button").forEach(s=>s.onclick=()=>{
- if(!actif||!actif.classList.contains("d"))return;
- const n=+s.dataset.s;
- if(n)audio.currentTime=Math.max(0,audio.currentTime+n);
- else audio.paused?audio.play():audio.pause();
-});
-
 // liste mise à jour chaque jour par GitHub (episodes.json)
 fetch("https://raw.githubusercontent.com/SebastianColovic-coder/radios/main/episodes.json",{cache:"no-store"})
  .then(r=>r.json())
@@ -342,6 +349,41 @@ function majTitre(){
 const decode=t=>new DOMParser().parseFromString(t,"text/html").documentElement.textContent.replace(/^\s*-\s*/,"");
 new MutationObserver(majTitre).observe(etat,{childList:true});
 setInterval(majTitre,30000);
+
+// barre de lecture
+let dernier=null;
+const episode=()=>!!actif&&actif.classList.contains("d");
+const hms=t=>{t=Math.floor(t||0);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0");};
+function lecture(){
+ if(!actif){if(dernier)dernier.click();return;}
+ if(!episode())audio.src=audio.src; // reprend le direct
+ audio.play().catch(()=>{});
+}
+function majBarre(){
+ if(actif)dernier=actif;
+ const ep=episode(),fini=ep&&isFinite(audio.duration);
+ $("pp").textContent=actif&&!audio.paused?"❚❚":"▶︎";
+ $("temps").hidden=!fini;
+ document.querySelectorAll(".ep").forEach(x=>x.hidden=!ep);
+ if(fini){$("pos").max=audio.duration;$("pos").value=audio.currentTime;$("duree").textContent=hms(audio.currentTime)+" / "+hms(audio.duration);}
+}
+$("pp").onclick=()=>actif&&!audio.paused?audio.pause():lecture();
+$("stop").onclick=arrete;
+$("pos").oninput=()=>{audio.currentTime=+$("pos").value;};
+const saute=n=>{if(episode())audio.currentTime=Math.max(0,audio.currentTime+n);};
+document.querySelectorAll(".ep").forEach(x=>x.onclick=()=>saute(+x.dataset.s));
+["play","pause","timeupdate","durationchange","emptied"].forEach(e=>audio.addEventListener(e,majBarre));
+new MutationObserver(majBarre).observe(etat,{childList:true});
+
+// commandes sur l'écran verrouillé
+if("mediaSession" in navigator){
+ const ms=navigator.mediaSession;
+ new MutationObserver(()=>{
+  if(etat.textContent.startsWith("● "))ms.metadata=new MediaMetadata({title:etat.textContent.slice(2),artist:"Radios",artwork:[{src:"apple-touch-icon.png"}]});
+ }).observe(etat,{childList:true});
+ ms.setActionHandler("play",lecture);
+ ms.setActionHandler("pause",()=>audio.pause());
+}
 
 </script>
 </body>
