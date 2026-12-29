@@ -1,0 +1,36 @@
+name: Deep Search
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire le flux
+        run: |
+          python3 - <<'FIN'
+          import json,re,urllib.request,xml.etree.ElementTree as ET
+          flux="https://radiofrance-podcast.net/podcast09/rss_25253.xml"
+          racine=ET.fromstring(urllib.request.urlopen(flux,timeout=60).read())
+          liste,vus=[],set()
+          for item in racine.iter("item"):
+              titre=re.sub(r".*Search\s*","",item.findtext("title","")).strip()
+              audio=item.find("enclosure")
+              image=item.find("{http://www.itunes.com/dtds/podcast-1.0.dtd}image")
+              if audio is None or titre in vus: continue
+              vus.add(titre)
+              liste.append([titre,audio.get("url"),image.get("href") if image is not None else ""])
+          if not liste: raise SystemExit("flux vide")
+          with open("episodes.json","w",encoding="utf-8") as f:
+              json.dump(liste,f,ensure_ascii=False,indent=0)
+          FIN
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add episodes.json
+          git diff --cached --quiet || (git commit -m "Nouveaux episodes Deep Search" && git push)
